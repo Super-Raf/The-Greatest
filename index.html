@@ -2969,3 +2969,1214 @@ render();
 </script>
 </body>
 </html>
+
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>Simulator Geografi HOTS (v2–v4 Mobile & Desktop)</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #131a2a;
+      --surface-2: #1b2438;
+      --border: #283552;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.15);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.15);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --purple: #a855f7;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.1);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.12);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.12);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --purple: #7e22ce;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: clamp(14px, 3.6vw, 16px);
+    }
+
+    body {
+      padding-bottom: calc(82px + var(--safe-bottom));
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: clamp(10px, 2.8vw, 18px);
+    }
+
+    /* Topbar Responsif */
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: clamp(12px, 3vw, 16px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .topbar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .badge-v4 {
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.7rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-text { min-width: 0; }
+    .brand h1 {
+      font-size: clamp(0.95rem, 4vw, 1.12rem);
+      font-weight: 800;
+      line-height: 1.25;
+      word-wrap: break-word;
+    }
+    .brand p {
+      font-size: 0.74rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .quick-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 768px) {
+      .controls-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      body { padding-bottom: 32px; }
+    }
+
+    select, button {
+      font-family: inherit;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 40px;
+      max-width: 100%;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    select {
+      width: 100%;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    select:hover, button:hover { border-color: var(--accent); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    button.primary {
+      background: var(--accent);
+      color: #06101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    button.danger {
+      background: var(--red-soft);
+      color: var(--red);
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    /* Status Strip 2x2 di HP, 4 kolom di Desktop */
+    .status-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .status-bar {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      min-width: 0;
+    }
+    .stat-label {
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .stat-val {
+      font-size: clamp(0.95rem, 3.8vw, 1.15rem);
+      font-weight: 800;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr) 290px;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: clamp(14px, 3.5vw, 20px);
+      min-width: 0;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    /* Question Header */
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      max-width: 100%;
+    }
+
+    .pill.spoiler-hidden {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: var(--amber);
+    }
+
+    .pill.type-pgk {
+      background: var(--accent-soft);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+    }
+
+    .stimulus {
+      background: var(--surface-2);
+      border-left: 3px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 9px;
+      font-size: clamp(0.88rem, 3.5vw, 0.95rem);
+      margin-bottom: 14px;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .stem {
+      font-size: clamp(0.95rem, 3.8vw, 1.04rem);
+      font-weight: 700;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    /* Options Touch-Friendly */
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 12px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      font-weight: 500;
+      font-size: clamp(0.88rem, 3.5vw, 0.94rem);
+      line-height: 1.48;
+      min-height: 48px;
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .opt-btn.correct { border-color: var(--green); background: var(--green-soft); }
+    .opt-btn.wrong { border-color: var(--red); background: var(--red-soft); }
+    .opt-btn.missed { border-color: var(--amber); background: var(--amber-soft); }
+    .opt-btn:disabled { opacity: 1; cursor: default; }
+
+    .opt-key {
+      min-width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .desktop-actions {
+      display: none;
+    }
+    @media (min-width: 768px) {
+      .desktop-actions {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 18px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+      }
+    }
+
+    .instant-lock-wrap {
+      margin-top: 14px;
+      display: flex;
+    }
+    .instant-lock-wrap button {
+      width: 100%;
+    }
+
+    /* Forensic Box */
+    .forensic-box {
+      margin-top: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      padding: 14px;
+    }
+    .forensic-locked {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 6px;
+    }
+    .forensic-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .layer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+    .layer:last-child { margin-bottom: 0; }
+    .layer-head {
+      font-weight: 700;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 3px;
+    }
+
+    /* Sidebar Navigator (Desktop) & Drawer (Mobile) */
+    .nav-panel {
+      display: none;
+    }
+    @media (min-width: 900px) {
+      .nav-panel {
+        display: block;
+        position: sticky;
+        top: 14px;
+      }
+    }
+
+    .nav-panel.mobile-open {
+      display: block;
+      position: fixed;
+      inset: auto 10px calc(74px + var(--safe-bottom)) 10px;
+      z-index: 45;
+      max-height: 62vh;
+      overflow-y: auto;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 12px;
+    }
+    .nav-item {
+      padding: 8px 0;
+      text-align: center;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      position: relative;
+      min-height: 38px;
+    }
+    .nav-item.active { outline: 2px solid var(--accent); }
+    .nav-item.answered { background: var(--accent-soft); border-color: var(--accent); }
+    .nav-item.rev-ok { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+    .nav-item.rev-part { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+    .nav-item.rev-no { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+    .nav-item.flagged::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    .legend {
+      margin-top: 12px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    /* Sticky Bottom Bar khusus HP */
+    .mobile-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px calc(10px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1fr;
+      gap: 8px;
+      z-index: 40;
+    }
+
+    @media (min-width: 768px) {
+      .mobile-dock { display: none; }
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 580px;
+      width: 100%;
+      padding: 16px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    textarea {
+      width: 100%;
+      height: 150px;
+      margin: 10px 0;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+      font-family: monospace;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header class="topbar">
+    <div class="topbar-head">
+      <div class="brand">
+        <span class="badge-v4">V2–V4 MOBILE</span>
+        <div class="brand-text">
+          <h1>Simulator Geografi HOTS</h1>
+          <p>Responsif HP • Anti-Spoiler • Skor Parsial</p>
+        </div>
+      </div>
+      <div class="quick-btns">
+        <button id="btnTheme" title="Ganti Tema">Tema</button>
+        <button id="btnReset" class="danger" title="Reset Sesi">Reset</button>
+      </div>
+    </div>
+
+    <div class="controls-grid">
+      <select id="filterPaket" title="Filter Versi / Paket">
+        <option value="ALL">Semua Versi & Paket</option>
+        <option value="V4-C5">v4 — C5 Evaluasi</option>
+        <option value="V4-C6">v4 — C6 Sintesis</option>
+        <option value="V2-V3">v2/v3 — Paket Impor</option>
+      </select>
+      <select id="filterTopik" title="Filter Topik">
+        <option value="ALL">Semua Topik</option>
+      </select>
+      <select id="modeSelect" title="Mode Simulator">
+        <option value="exam">Mode Blind Exam</option>
+        <option value="instant">Mode Latihan Instan</option>
+      </select>
+      <button id="btnImport">+ Impor Soal v2/v3</button>
+    </div>
+  </header>
+
+  <section class="status-bar">
+    <div class="stat-card">
+      <div class="stat-label">Terjawab</div>
+      <div class="stat-val" id="statProgress">0 / 0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Waktu</div>
+      <div class="stat-val" id="statTimer">00:00</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Skor Parsial</div>
+      <div class="stat-val" id="statScore">Terkunci</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Anti-Spoiler</div>
+      <div class="stat-val" id="statGuard">Aktif</div>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <section class="card" id="questionArea"></section>
+
+    <aside class="card nav-panel" id="navPanel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <strong style="font-size:0.9rem;">Navigasi Nomor Soal</strong>
+        <button id="btnSubmitExam" class="primary" style="padding:6px 12px;">Selesai & Nilai</button>
+      </div>
+      <div class="nav-grid" id="navGrid"></div>
+      <div class="legend">
+        <span>• Biru: Terjawab</span>
+        <span>• Titik Oranye: Ragu</span>
+        <span>• Hijau: Skor Penuh</span>
+        <span>• Kuning: Skor Parsial</span>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- Sticky Bottom Navigation untuk HP -->
+<nav class="mobile-dock">
+  <button id="mobPrev">← Prev</button>
+  <button id="mobToggleNav">Nomor (1/1)</button>
+  <button id="mobNext" class="primary">Next →</button>
+</nav>
+
+<!-- Modal Impor Soal v2 / v3 -->
+<div class="modal-backdrop" id="importModal">
+  <div class="modal">
+    <h3>Gabungkan Soal v2 / v3 ke Tampilan Mobile</h3>
+    <p style="font-size:0.8rem;color:var(--muted);margin-top:4px;">
+      Tempel array JSON dari <code>BANK_SOAL</code> versi v2 atau v3. Otomatis menyesuaikan layar HP, acak opsi, dan skor parsial.
+    </p>
+    <textarea id="importTextarea" placeholder='[{"id":"A-01","paket":"A","topik":"Penginderaan Jauh & SIG","level":"C4","stimulus":"...","pertanyaan":"...","opsi":["...","...","...","...","..."],"kunci":0}]'></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button id="btnCloseModal">Batal</button>
+      <button id="btnConfirmImport" class="primary">Simpan & Tampilkan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = "geo_hots_v4_mobile_state";
+
+  const DEFAULT_BANK_SOAL = [
+    {
+      id: "V4-01",
+      paket: "V4-C6",
+      topik: "Penginderaan Jauh & SIG",
+      level: "C6",
+      tipe: "PG",
+      stimulus: "Sebuah citra satelit multispektral merekam kawasan pesisir delta pada dua musim berbeda. Pada citra musim kemarau, kanal inframerah dekat (NIR) menunjukkan pantulan sangat rendah pada zona tambak lama, sementara kanal inframerah gelombang pendek (SWIR) memperlihatkan kenaikan reflektansi di sepanjang tanggul sungai utama. Data DEM LiDAR menunjukkan elevasi mikro 0,4–0,9 m dpl dengan kemiringan lereng < 1%.",
+      pertanyaan: "Jika pemerintah daerah hendak menyusun model kerentanan intrusi air laut berbasis tumpang susun (overlay) SIG untuk 15 tahun ke depan, kombinasi parameter dan pembobotan manakah yang paling valid secara spasial?",
+      opsi: [
+        "Memberi bobot tertinggi pada rasio penurunan reflektansi NIR musiman yang ditumpangsusunkan dengan mikro-topografi LiDAR dan jarak dari muara sungai utama",
+        "Mengutamakan rona cerah pada kanal merah tampak sebagai indikator tunggal salinitas tanah tanpa memerlukan data elevasi mikro",
+        "Menggunakan buffer seragam sejauh 2 km dari garis pantai citra musim hujan sebagai batas zona larangan pembangunan permanen",
+        "Menjadikan tekstur halus pada citra pankromatik sebagai variabel dominan untuk memetakan kedalaman akuifer tertekan",
+        "Menggabungkan indeks vegetasi NDVI musim hujan dengan batas administrasi kecamatan untuk menentukan laju subsidensi"
+      ],
+      kunci: [0],
+      forensik: {
+        lapisan1: "Variabel kunci: penurunan NIR musiman (genangan/kelembapan jenuh), kenaikan SWIR (kelembapan permukaan tanggul menurun), dan DEM LiDAR sub-meter.",
+        lapisan2: "Intrusi air laut pada delta landai (<1%) sangat dikontrol oleh mikro-elevasi serta konektivitas hidrologis alur sungai/tambak.",
+        lapisan3: "Opsi lain mengabaikan variasi mikro-elevasi (buffer seragam) atau keliru mengaitkan citra permukaan dengan akuifer dalam.",
+        lapisan4: "Sintesis terbaik memadukan indikator spektral genangan/kelembapan multitemporal dengan LiDAR presisi tinggi dan jarak alur sungai."
+      }
+    },
+    {
+      id: "V4-02",
+      paket: "V4-C5",
+      topik: "Dinamika Litosfer & Pedosfer",
+      level: "C5",
+      tipe: "PGK",
+      stimulus: "Hasil uji laboratorium tanah pada lereng tengah gunung api strato beriklim tropis basah menunjukkan: (1) dominasi mineral alofan dan imogolit, (2) kapasitas tukar kation (KTK) tinggi tetapi retensi fosfat mencapai >85%, (3) bobot isi (bulk density) sangat rendah (<0,75 g/cm³), dan (4) struktur remah sangat mantap namun mudah mengalami likuifaksi ketika jenuh air dan terguncang.",
+      pertanyaan: "Pilih DUA evaluasi kritis yang tepat terhadap pengelolaan lahan pertanian dan mitigasi bencana pada satuan lahan tersebut! (Jawaban lebih dari satu)",
+      opsi: [
+        "Pemupukan fosfat anorganik secara tebar langsung menjadi tidak efisien karena fiksasi kuat oleh kompleks alofan-humus",
+        "Konversi vegetasi berakar dalam menjadi hortikultura semusim secara drastis menurunkan daya ikat agregat terhadap gaya geser saat gempa",
+        "Tanah memiliki drainase internal sangat buruk sehingga wajib dibuat saluran pematusan dalam di setiap kontur",
+        "Tingginya bobot isi tanah menyebabkan beban statis lereng meningkat tajam meskipun dalam kondisi kering",
+        "Pelapukan kimiawi berlangsung lambat karena mineral vulkanik bersifat resisten terhadap hidrolisis"
+      ],
+      kunci: [0, 1],
+      forensik: {
+        lapisan1: "Karakteristik diagnostik merujuk pada tanah Andosol (alofan, bulk density <0,75 g/cm³, retensi P >85%).",
+        lapisan2: "Andosol bersifat porous dan remah, tetapi ikatan antarpartikelnya rentan kolaps (thixotropy/likuifaksi) saat jenuh dan terganggu.",
+        lapisan3: "Drainase Andosol justru cepat (bukan buruk), bobot isinya rendah (bukan tinggi), dan gelas vulkaniknya mudah lapuk.",
+        lapisan4: "Evaluasi paling akurat adalah inefisiensi pupuk P akibat fiksasi alofan serta risiko longsor dangkal bila vegetasi berakar dalam hilang."
+      }
+    },
+    {
+      id: "V4-03",
+      paket: "V4-C6",
+      topik: "Dinamika Atmosfer & Perubahan Iklim",
+      level: "C6",
+      tipe: "PG",
+      stimulus: "Pada periode Juli–September, indeks Dipole Mode di Samudra Hindia tercatat -1,4°C (IOD Negatif kuat), sementara suhu muka laut di Pasifik Ekuator bagian tengah berada pada anomali -0,9°C. Di saat bersamaan, terpantau gelombang atmosfer Madden-Julian Oscillation (MJO) aktif pada fase 4 dan 5 melintasi Benua Maritim Indonesia.",
+      pertanyaan: "Sintesis dampak hidrometeorologis paling logis yang perlu diantisipasi di wilayah Indonesia bagian barat dan tengah berdasarkan interaksi ketiga fenomena tersebut adalah...",
+      opsi: [
+        "Peningkatan drastis suplai uap air konvektif yang memicu anomali hujan ekstrem di luar pola musim kemarau normal sehingga berisiko memicu banjir bandang",
+        "Terjadinya kekeringan meteorologis berkepanjangan akibat penguatan angin pasat timuran yang menarik massa udara kering dari Australia",
+        "Penurunan suhu permukaan laut di perairan barat Sumatra yang menghambat pembentukan awan kumulonimbus",
+        "Pergeseran puncak musim hujan ke bulan Januari karena melemahnya sirkulasi Walker di atas Samudra Hindia",
+        "Terhentinya aktivitas siklon tropis di belahan bumi utara akibat divergensi massa udara di ekuator"
+      ],
+      kunci: [0],
+      forensik: {
+        lapisan1: "Tiga sinyal: IOD Negatif (-1,4°C -> perairan barat Sumatra hangat), La Niña lemah-moderat (-0,9°C), dan MJO fase 4–5 (aktif di Indonesia).",
+        lapisan2: "Ketiganya bekerja secara konstruktif (saling menguatkan) memasok uap air dan meningkatkan konveksi udara di atas Indonesia.",
+        lapisan3: "Kekeringan hanya terjadi saat El Niño + IOD Positif; IOD Negatif justru menghangatkan laut barat Sumatra.",
+        lapisan4: "Kombinasi konstruktif pada Juli–September (periode kemarau) menghasilkan kemarau basah ekstrem dan risiko hidrometeorologi."
+      }
+    },
+    {
+      id: "V4-04",
+      paket: "V4-C5",
+      topik: "Dinamika Hidrosfer & Kelautan",
+      level: "C5",
+      tipe: "PGK",
+      stimulus: "Suatu Daerah Aliran Sungai (DAS) berbentuk memanjang (elongated) dengan kerapatan aliran (drainage density) 3,8 km/km² mengalami perubahan tutupan lahan di bagian hulu dari hutan sekunder menjadi kawasan permukiman padat seluas 42%. Pengukuran hidrograf pasca-perubahan menunjukkan waktu puncak banjir (time to peak) menyusut dari 7 jam menjadi 2,5 jam.",
+      pertanyaan: "Pilih DUA pernyataan evaluatif yang benar mengenai perilaku hidrologis DAS tersebut! (Jawaban lebih dari satu)",
+      opsi: [
+        "Bentuk DAS memanjang sebenarnya cenderung meredam puncak debit, namun tingginya kerapatan aliran dan permukaan kedap air mempercepat konsentrasi limpasan",
+        "Kenaikan koefisien limpasan (C) menyebabkan rasio pengisian air tanah (baseflow) menurun sehingga debit sungai saat kemarau menjadi sangat kecil",
+        "Hidrograf banjir berubah menjadi landai dan melebar karena waktu tempuh air dari titik terjauh semakin lama",
+        "Kerapatan aliran 3,8 km/km² menandakan batuan dasar sangat permeabel sehingga infiltrasi mendominasi",
+        "Pembangunan embung tunggal di muara sungai merupakan solusi utama untuk memulihkan waktu puncak banjir di bagian tengah DAS"
+      ],
+      kunci: [0, 1],
+      forensik: {
+        lapisan1: "Parameter: DAS memanjang, kerapatan aliran tinggi (3,8 km/km²), urbanisasi hulu 42%, time to peak turun tajam.",
+        lapisan2: "DAS memanjang normalnya punya hidrograf landai, tetapi kerapatan aliran tinggi + lahan kedap air memotong waktu konsentrasi.",
+        lapisan3: "Hidrograf justru menjadi lancip/tajam; kerapatan tinggi mencirikan batuan kurang permeabel; embung di muara tidak menolong bagian tengah.",
+        lapisan4: "Evaluasi tepat menyoroti kontradiksi bentuk DAS vs urbanisasi hulu serta hilangnya simpanan baseflow."
+      }
+    },
+    {
+      id: "V4-05",
+      paket: "V4-C6",
+      topik: "Pemetaan & Kartografi",
+      level: "C6",
+      tipe: "PG",
+      stimulus: "Pada peta topografi berskala 1:25.000, jarak horizontal antara titik P (ketinggian 350 m) dan titik Q (ketinggian 500 m) terukur sepanjang 2,4 cm. Di antara kedua titik tersebut terdapat 11 garis kontur antara yang rapat di dekat titik Q dan renggang di dekat titik P.",
+      pertanyaan: "Berdasarkan rekonstruksi morfometri lereng dari data kartografis tersebut, profil lereng dan kelayakan jalur logistik darat dari P menuju Q adalah...",
+      opsi: [
+        "Lereng berbentuk cekung (concave) dengan kemiringan rata-rata 25%, sehingga pembangunan jalan memerlukan trase berkelok (switchback) di segmen mendekati Q",
+        "Lereng berbentuk cembung (convex) dengan kemiringan rata-rata 15%, sehingga jalur lurus dapat dibangun langsung dari P ke Q tanpa rekayasa lereng",
+        "Lereng seragam dengan kemiringan 40% di seluruh segmen karena interval kontur peta skala 1:25.000 adalah 25 meter",
+        "Lereng berbentuk cekung dengan kemiringan rata-rata 4%, sehingga sangat ideal untuk jalur rel kereta api kecepatan tinggi",
+        "Lereng terjal di dekat P dan landai di dekat Q dengan beda tinggi total 300 meter"
+      ],
+      kunci: [0],
+      forensik: {
+        lapisan1: "Skala 1:25.000 -> jarak 2,4 cm = 2,4 x 250 m = 600 m. Beda tinggi = 500 - 350 = 150 m. Kontur renggang di P (bawah), rapat di Q (atas).",
+        lapisan2: "Kemiringan rata-rata = (150 / 600) x 100% = 25%. Kontur renggang di bawah dan rapat di atas membentuk profil cekung (concave).",
+        lapisan3: "CI untuk skala 1:25.000 adalah 12,5 m (150 / 12,5 = 12 selang = 11 kontur antara, cocok dengan soal). Kemiringan 25% terlalu curam untuk jalan lurus/rel.",
+        lapisan4: "Sintesis kartografis: lereng cekung 25% menuntut rekayasa trase berkelok terutama pada bagian atas yang curam dekat Q."
+      }
+    },
+    {
+      id: "V4-06",
+      paket: "V4-C5",
+      topik: "Pengetahuan Dasar Geografi & Pendekatan Spasial",
+      level: "C5",
+      tipe: "PG",
+      stimulus: "Penurunan muka tanah (land subsidence) di kawasan pesisir utara Jawa tidak hanya dipicu oleh pengambilan air tanah dalam oleh kawasan industri, tetapi juga diperparah oleh beban konstruksi reklamasi, konsolidasi alami sedimen aluvial muda, serta berkurangnya pasokan sedimen sungai akibat pembangunan bendungan di wilayah hulu.",
+      pertanyaan: "Pendekatan geografi yang paling komprehensif untuk merumuskan kebijakan penanganan masalah tersebut beserta alasannya adalah...",
+      opsi: [
+        "Pendekatan kompleks wilayah, karena mengintegrasikan faktor fisik-manusia lokal di pesisir dengan keterkaitan fungsional wilayah hulu-hilir lintas administrasi",
+        "Pendekatan keruangan murni, karena cukup memetakan koordinat sumur bor industri di zona pesisir tanpa melibatkan wilayah hulu",
+        "Pendekatan kelingkungan sempit, karena fokus utamanya hanya menghitung daya dukung ekosistem mangrove di garis pantai",
+        "Pendekatan korologi deskriptif, karena hanya membandingkan tingkat penurunan tanah antar-kota pelabuhan di Pulau Jawa",
+        "Pendekatan distribusi spasial, karena penyebab utamanya bersifat tunggal yaitu beban bangunan bertingkat di pesisir"
+      ],
+      kunci: [0],
+      forensik: {
+        lapisan1: "Fenomena melibatkan interaksi manusia-lingkungan (ekstraksi air tanah, reklamasi, bendungan) dan keterkaitan antar-wilayah (hulu dan hilir).",
+        lapisan2: "Gabungan analisis ekologis dan keterkaitan keruangan antar-wilayah merupakan esensi pendekatan kompleks wilayah (regional complex).",
+        lapisan3: "Pendekatan keruangan atau kelingkungan saja tidak cukup menangkap hubungan sebab-akibat lintas wilayah hulu-hilir.",
+        lapisan4: "Evaluasi terbaik menetapkan pendekatan kompleks wilayah sebagai dasar tata ruang terpadu hulu-pesisir."
+      }
+    }
+  ];
+
+  let state = {
+    paket: "ALL",
+    topik: "ALL",
+    mode: "exam",
+    currentIndex: 0,
+    answers: {},
+    locked: {},
+    flags: {},
+    optionOrders: {},
+    examSubmitted: false,
+    elapsedSeconds: 0,
+    theme: "dark",
+    customBank: []
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) state = { ...state, ...JSON.parse(raw) };
+    } catch (e) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function getAllQuestions() {
+    return [...DEFAULT_BANK_SOAL, ...(state.customBank || [])];
+  }
+
+  function ensureOptionOrder(q) {
+    if (!state.optionOrders[q.id] || state.optionOrders[q.id].length !== q.opsi.length) {
+      const indices = q.opsi.map((_, i) => i);
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      state.optionOrders[q.id] = indices;
+      saveState();
+    }
+    return state.optionOrders[q.id];
+  }
+
+  function getFilteredQuestions() {
+    return getAllQuestions().filter(q => {
+      const matchPaket = state.paket === "ALL" || q.paket === state.paket;
+      const matchTopik = state.topik === "ALL" || q.topik === state.topik;
+      return matchPaket && matchTopik;
+    });
+  }
+
+  function populateTopicFilter() {
+    const sel = document.getElementById("filterTopik");
+    const current = state.topik;
+    const topics = [...new Set(getAllQuestions().map(q => q.topik))];
+    sel.innerHTML = `<option value="ALL">Semua Topik</option>` +
+      topics.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+    sel.value = topics.includes(current) ? current : "ALL";
+    state.topik = sel.value;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function calculateQuestionScore(q) {
+    const selectedDisplayed = state.answers[q.id] || [];
+    if (selectedDisplayed.length === 0) return 0;
+
+    const order = ensureOptionOrder(q);
+    const selectedOriginal = selectedDisplayed.map(dIdx => order[dIdx]);
+    const keySet = Array.isArray(q.kunci) ? q.kunci : [q.kunci];
+
+    if (keySet.length === 1) {
+      return selectedOriginal[0] === keySet[0] ? 1 : 0;
+    }
+
+    let correctPicked = 0;
+    let wrongPicked = 0;
+    selectedOriginal.forEach(origIdx => {
+      if (keySet.includes(origIdx)) correctPicked++;
+      else wrongPicked++;
+    });
+
+    const wrongTotal = Math.max(1, q.opsi.length - keySet.length);
+    const rawScore = (correctPicked / keySet.length) - (wrongPicked / wrongTotal) * 0.5;
+    return Math.max(0, Math.min(1, Number(rawScore.toFixed(2))));
+  }
+
+  function isRevealed(q) {
+    if (state.mode === "exam") return state.examSubmitted;
+    return Boolean(state.locked[q.id]);
+  }
+
+  function render() {
+    document.documentElement.setAttribute("data-theme", state.theme);
+    document.getElementById("filterPaket").value = state.paket;
+    document.getElementById("modeSelect").value = state.mode;
+
+    const list = getFilteredQuestions();
+    if (state.currentIndex >= list.length) state.currentIndex = Math.max(0, list.length - 1);
+
+    const qArea = document.getElementById("questionArea");
+    const navGrid = document.getElementById("navGrid");
+
+    document.getElementById("mobToggleNav").textContent =
+      list.length ? `Nomor (${state.currentIndex + 1}/${list.length})` : "Nomor (0/0)";
+    document.getElementById("mobPrev").disabled = state.currentIndex <= 0;
+    document.getElementById("mobNext").disabled = state.currentIndex >= list.length - 1;
+
+    if (list.length === 0) {
+      qArea.innerHTML = `<p style="color:var(--muted);text-align:center;padding:24px;">Tidak ada soal pada filter ini. Klik "+ Impor Soal v2/v3" untuk memasukkan soal versi lama.</p>`;
+      navGrid.innerHTML = "";
+      updateStats(list);
+      return;
+    }
+
+    const q = list[state.currentIndex];
+    const order = ensureOptionOrder(q);
+    const revealed = isRevealed(q);
+    const userSel = state.answers[q.id] || [];
+    const keySet = Array.isArray(q.kunci) ? q.kunci : [q.kunci];
+    const isMulti = keySet.length > 1 || q.tipe === "PGK";
+    const letters = ["A", "B", "C", "D", "E", "F"];
+
+    const spoilerBadge = revealed
+      ? `<span class="pill">${escapeHtml(q.paket)} • ${escapeHtml(q.level || "HOTS")}</span>
+         <span class="pill">${escapeHtml(q.topik)}</span>`
+      : `<span class="pill spoiler-hidden">Anti-Spoiler Aktif</span>`;
+
+    const typeBadge = isMulti
+      ? `<span class="pill type-pgk">PGK (${keySet.length} Jawaban)</span>`
+      : `<span class="pill">PG Tunggal</span>`;
+
+    const optionsHtml = order.map((origIdx, dispIdx) => {
+      const isSelected = userSel.includes(dispIdx);
+      const isKey = keySet.includes(origIdx);
+      let cls = "opt-btn";
+      if (revealed) {
+        if (isKey && isSelected) cls += " correct";
+        else if (!isKey && isSelected) cls += " wrong";
+        else if (isKey && !isSelected) cls += " missed";
+      } else if (isSelected) {
+        cls += " selected";
+      }
+
+      return `
+        <button class="${cls}" data-disp="${dispIdx}" ${revealed ? "disabled" : ""}>
+          <span class="opt-key">${letters[dispIdx]}</span>
+          <span>${escapeHtml(q.opsi[origIdx])}</span>
+        </button>
+      `;
+    }).join("");
+
+    let forensicHtml = "";
+    if (!revealed) {
+      forensicHtml = `
+        <div class="forensic-box">
+          <div class="forensic-locked">
+            🔒 <strong>Bedah Forensik 4 Lapisan Terkunci</strong> — ${
+              state.mode === "exam"
+                ? "Buka panel Nomor lalu tekan Selesai & Nilai."
+                : "Pilih jawaban lalu tekan Kunci & Bedah Soal."
+            }
+          </div>
+        </div>
+      `;
+    } else {
+      const qScore = calculateQuestionScore(q);
+      const f = q.forensik || {};
+      forensicHtml = `
+        <div class="forensic-box">
+          <div class="forensic-title">
+            <span>Bedah Forensik 4 Lapisan</span>
+            <span>Skor: ${(qScore * 100).toFixed(0)}%</span>
+          </div>
+          <div class="layer">
+            <div class="layer-head">Lapisan 1 — Dekonstruksi Stimulus</div>
+            <div>${escapeHtml(f.lapisan1 || "Identifikasi variabel spasial dan data empiris utama pada wacana.")}</div>
+          </div>
+          <div class="layer">
+            <div class="layer-head">Lapisan 2 — Hubungan Antar-Konsep</div>
+            <div>${escapeHtml(f.lapisan2 || "Hubungkan proses fisik dan antroposfer secara kausalitas.")}</div>
+          </div>
+          <div class="layer">
+            <div class="layer-head">Lapisan 3 — Eliminasi Pengecoh</div>
+            <div>${escapeHtml(f.lapisan3 || "Singkirkan opsi yang melanggar prinsip keruangan.")}</div>
+          </div>
+          <div class="layer">
+            <div class="layer-head">Lapisan 4 — Sintesis Final</div>
+            <div>${escapeHtml(f.lapisan4 || "Simpulkan keputusan spasial paling akurat.")}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    const lockButtonHtml = (state.mode === "instant" && !revealed)
+      ? `<div class="instant-lock-wrap"><button id="btnLockAnswer" class="primary" ${userSel.length === 0 ? "disabled" : ""}>Kunci & Bedah Soal</button></div>`
+      : "";
+
+    qArea.innerHTML = `
+      <div class="q-meta">
+        <div class="pill-group">
+          <span class="pill">Soal ${state.currentIndex + 1}/${list.length}</span>
+          ${typeBadge}
+          ${spoilerBadge}
+        </div>
+        <button id="btnFlag" style="padding:6px 10px;min-height:34px;">${state.flags[q.id] ? "★ Ragu" : "☆ Ragu"}</button>
+      </div>
+      <div class="stimulus">${escapeHtml(q.stimulus)}</div>
+      <div class="stem">${escapeHtml(q.pertanyaan)}</div>
+      <div class="options">${optionsHtml}</div>
+      ${lockButtonHtml}
+      <div class="desktop-actions">
+        <button id="btnPrev" ${state.currentIndex === 0 ? "disabled" : ""}>← Sebelumnya</button>
+        <button id="btnNext" ${state.currentIndex === list.length - 1 ? "disabled" : ""}>Berikutnya →</button>
+      </div>
+      ${forensicHtml}
+    `;
+
+    qArea.querySelectorAll(".opt-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (revealed) return;
+        const dispIdx = Number(btn.dataset.disp);
+        const prev = state.answers[q.id] || [];
+        if (isMulti) {
+          state.answers[q.id] = prev.includes(dispIdx)
+            ? prev.filter(x => x !== dispIdx)
+            : [...prev, dispIdx];
+        } else {
+          state.answers[q.id] = [dispIdx];
+        }
+        saveState();
+        render();
+      });
+    });
+
+    document.getElementById("btnFlag").onclick = () => {
+      state.flags[q.id] = !state.flags[q.id];
+      saveState();
+      render();
+    };
+
+    const btnPrev = document.getElementById("btnPrev");
+    const btnNext = document.getElementById("btnNext");
+    if (btnPrev) btnPrev.onclick = () => goPrev(list);
+    if (btnNext) btnNext.onclick = () => goNext(list);
+
+    const lockBtn = document.getElementById("btnLockAnswer");
+    if (lockBtn) {
+      lockBtn.onclick = () => {
+        state.locked[q.id] = true;
+        saveState();
+        render();
+      };
+    }
+
+    navGrid.innerHTML = list.map((item, idx) => {
+      const ans = (state.answers[item.id] || []).length > 0;
+      const rev = isRevealed(item);
+      let cls = "nav-item";
+      if (idx === state.currentIndex) cls += " active";
+      if (state.flags[item.id]) cls += " flagged";
+
+      if (rev) {
+        const sc = calculateQuestionScore(item);
+        if (sc >= 1) cls += " rev-ok";
+        else if (sc > 0) cls += " rev-part";
+        else cls += " rev-no";
+      } else if (ans) {
+        cls += " answered";
+      }
+
+      return `<button class="${cls}" data-idx="${idx}">${idx + 1}</button>`;
+    }).join("");
+
+    navGrid.querySelectorAll(".nav-item").forEach(btn => {
+      btn.onclick = () => {
+        state.currentIndex = Number(btn.dataset.idx);
+        document.getElementById("navPanel").classList.remove("mobile-open");
+        saveState();
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+    });
+
+    updateStats(list);
+  }
+
+  function goPrev(list) {
+    if (state.currentIndex > 0) {
+      state.currentIndex--;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  function goNext(list) {
+    if (state.currentIndex < list.length - 1) {
+      state.currentIndex++;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  function updateStats(list) {
+    const answeredCount = list.filter(q => (state.answers[q.id] || []).length > 0).length;
+    document.getElementById("statProgress").textContent = `${answeredCount} / ${list.length}`;
+
+    const canShowScore = state.mode === "instant" || state.examSubmitted;
+    if (!canShowScore || list.length === 0) {
+      document.getElementById("statScore").textContent = "Terkunci";
+    } else {
+      const totalPoints = list.reduce((acc, q) => acc + (isRevealed(q) ? calculateQuestionScore(q) : 0), 0);
+      const pct = ((totalPoints / list.length) * 100).toFixed(1);
+      document.getElementById("statScore").textContent = `${pct}% (${totalPoints.toFixed(1)}/${list.length})`;
+    }
+
+    document.getElementById("statGuard").textContent =
+      state.mode === "exam" && !state.examSubmitted ? "Ketat (Blind)" : "Per-Soal";
+  }
+
+  setInterval(() => {
+    if (state.mode === "exam" && state.examSubmitted) return;
+    state.elapsedSeconds++;
+    const mins = String(Math.floor(state.elapsedSeconds / 60)).padStart(2, "0");
+    const secs = String(state.elapsedSeconds % 60).padStart(2, "0");
+    document.getElementById("statTimer").textContent = `${mins}:${secs}`;
+    if (state.elapsedSeconds % 5 === 0) saveState();
+  }, 1000);
+
+  document.getElementById("mobPrev").onclick = () => goPrev(getFilteredQuestions());
+  document.getElementById("mobNext").onclick = () => goNext(getFilteredQuestions());
+  document.getElementById("mobToggleNav").onclick = () => {
+    document.getElementById("navPanel").classList.toggle("mobile-open");
+  };
+
+  document.getElementById("filterPaket").onchange = (e) => {
+    state.paket = e.target.value;
+    state.currentIndex = 0;
+    saveState();
+    render();
+  };
+  document.getElementById("filterTopik").onchange = (e) => {
+    state.topik = e.target.value;
+    state.currentIndex = 0;
+    saveState();
+    render();
+  };
+  document.getElementById("modeSelect").onchange = (e) => {
+    state.mode = e.target.value;
+    saveState();
+    render();
+  };
+  document.getElementById("btnTheme").onclick = () => {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    saveState();
+    render();
+  };
+  document.getElementById("btnSubmitExam").onclick = () => {
+    state.examSubmitted = true;
+    document.getElementById("navPanel").classList.remove("mobile-open");
+    saveState();
+    render();
+  };
+  document.getElementById("btnReset").onclick = () => {
+    if (!confirm("Reset jawaban, timer, dan acak ulang opsi?")) return;
+    const savedCustom = state.customBank || [];
+    const savedTheme = state.theme;
+    localStorage.removeItem(STORAGE_KEY);
+    state = {
+      paket: "ALL",
+      topik: "ALL",
+      mode: "exam",
+      currentIndex: 0,
+      answers: {},
+      locked: {},
+      flags: {},
+      optionOrders: {},
+      examSubmitted: false,
+      elapsedSeconds: 0,
+      theme: savedTheme,
+      customBank: savedCustom
+    };
+    populateTopicFilter();
+    saveState();
+    render();
+  };
+
+  const modal = document.getElementById("importModal");
+  document.getElementById("btnImport").onclick = () => modal.classList.add("open");
+  document.getElementById("btnCloseModal").onclick = () => modal.classList.remove("open");
+  document.getElementById("btnConfirmImport").onclick = () => {
+    try {
+      const parsed = JSON.parse(document.getElementById("importTextarea").value.trim());
+      if (!Array.isArray(parsed)) throw new Error("Format harus Array JSON [...]");
+      const normalized = parsed.map((item, idx) => ({
+        id: item.id || `IMP-${idx + 1}`,
+        paket: "V2-V3",
+        topik: item.topik || "Geografi Terpadu",
+        level: item.level || "HOTS",
+        tipe: Array.isArray(item.kunci) && item.kunci.length > 1 ? "PGK" : "PG",
+        stimulus: item.stimulus || "",
+        pertanyaan: item.pertanyaan || "",
+        opsi: item.opsi || [],
+        kunci: Array.isArray(item.kunci) ? item.kunci : [item.kunci ?? 0],
+        forensik: item.forensik || {
+          lapisan1: item.pembahasan || "Analisis data stimulus utama.",
+          lapisan2: "Keterkaitan konsep spasial dan lingkungan.",
+          lapisan3: "Eliminasi opsi pengecoh.",
+          lapisan4: "Kesimpulan jawaban tepat."
+        }
+      }));
+      state.customBank = normalized;
+      state.optionOrders = {};
+      state.currentIndex = 0;
+      saveState();
+      populateTopicFilter();
+      modal.classList.remove("open");
+      render();
+      alert(`Berhasil memuat ${normalized.length} soal ke tampilan mobile!`);
+    } catch (err) {
+      alert("JSON tidak valid: " + err.message);
+    }
+  };
+
+  loadState();
+  populateTopicFilter();
+  render();
+})();
+</script>
+</body>
+</html>
